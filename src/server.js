@@ -1,9 +1,18 @@
 import 'dotenv/config';
+import { readFileSync } from 'node:fs';
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import { parse } from 'yaml';
+import { port } from './config.js';
 import { db } from './db.js';
+import { errorHandler } from './errors.js';
+import { linksRouter } from './routes/links.js';
+import { redirectRouter } from './routes/redirect.js';
 
+const spec = parse(readFileSync(new URL('../openapi.yaml', import.meta.url), 'utf8'));
 const app = express();
-const port = Number(process.env.PORT) || 8080;
+
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 
 app.get('/health', async (req, res) => {
   try {
@@ -14,6 +23,10 @@ app.get('/health', async (req, res) => {
     res.status(503).json({ status: 'error', database: 'down' });
   }
 });
+
+app.use('/api/links', linksRouter);
+app.use(redirectRouter);
+app.use(errorHandler);
 
 app.listen(port, (error) => {
   if (error) throw error;
