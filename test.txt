@@ -58,3 +58,25 @@ curl -X 'DELETE' \
 curl -X 'DELETE' \
   'http://localhost:8080/api/links/express' \
   -H 'accept: */*'
+# GET /health - 200
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+# GET /health - 503
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+# POST /api/links - 500
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://nodejs.org/"}'
+# GET /api/links - 500
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+# GET /api/links/{code} - 500
+curl -X 'GET' \
+  'http://localhost:8080/api/links/node' \
+  -H 'accept: */*'
